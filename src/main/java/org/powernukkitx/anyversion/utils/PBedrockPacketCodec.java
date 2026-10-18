@@ -41,20 +41,21 @@ public class PBedrockPacketCodec extends ChannelDuplexHandler {
             return;
         }
 
-        ProtocolVersion target = protocolPlayer.getVersion();
+        ProtocolPlayer resolved = resolveProtocolPlayer();
+        ProtocolVersion target = resolved.getVersion();
         BedrockPacketDefinition<?> targetDefinition = target.codec().getPacketDefinition(packet.getClass());
 
         if (targetDefinition == null) {
             ReferenceCountUtil.release(msg);
             promise.setSuccess();
             log.debug("Dropped outbound {} because it is not available for protocol {}",
-                    packet.getClass().getSimpleName(), protocolPlayer.protocol());
+                    packet.getClass().getSimpleName(), resolved.protocol());
             return;
         }
 
         ByteBuf targetBuffer = ctx.alloc().buffer(128);
         try {
-            Registries.PACKETHANDLER.handlePacket(resolveProtocolPlayer(), packet);
+            Registries.PACKETHANDLER.handlePacket(resolved, packet);
 
             wrapper.setPacketId(targetDefinition.getId());
             encodeHeader(targetBuffer, wrapper, target.codec());
@@ -80,7 +81,8 @@ public class PBedrockPacketCodec extends ChannelDuplexHandler {
         }
 
         BedrockPacket packet = wrapper.getPacket();
-        ProtocolVersion source = protocolPlayer.getVersion();
+        ProtocolPlayer resolved = resolveProtocolPlayer();
+        ProtocolVersion source = resolved.getVersion();
         ProtocolVersion current = ProtocolVersion.getCurrent();
         BedrockPacketDefinition<?> sourceDefinition =
                 source.codec().getPacketDefinition(packet.getClass());
@@ -94,7 +96,7 @@ public class PBedrockPacketCodec extends ChannelDuplexHandler {
 
         ByteBuf currentBuffer = ctx.alloc().buffer(128);
         try {
-            Registries.PACKETHANDLER.handlePacket(resolveProtocolPlayer(), packet);
+            Registries.PACKETHANDLER.handlePacket(resolved, packet);
 
             NetworkConstants.CODEC.tryEncode(current.helper(), currentBuffer, packet);
             BedrockPacket protocolized = NetworkConstants.CODEC.tryDecode(

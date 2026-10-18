@@ -43,7 +43,6 @@ import org.cloudburstmc.protocol.bedrock.data.EncodingSettings;
 import org.powernukkitx.utils.SemVersion;
 
 import java.util.Arrays;
-import java.util.List;
 
 public enum ProtocolVersion {
   /*MINECRAFT_PE_1_8(313, Bedrock_v313.CODEC),
@@ -124,16 +123,6 @@ public enum ProtocolVersion {
 
     private final BedrockCodecHelper HELPER;
 
-    /**
-     * TODO: We need a better code for this. This looks terrible
-     */
-    private static final List<BedrockCodec> TEMP_CODECS = List.of(
-            Bedrock_v2192.CODEC,
-            Bedrock_v2169.CODEC,
-            Bedrock_v2168_hotfix4.CODEC,
-            Bedrock_v2168.CODEC
-    );
-
     ProtocolVersion(int protocol, BedrockCodec codec) {
         this.PROTOCOL = protocol;
         this.CODEC = codec;
@@ -173,10 +162,7 @@ public enum ProtocolVersion {
 
     private static ProtocolVersion findCurrent() {
         int serverProtocol = NetworkConstants.CODEC.getProtocolVersion();
-        return Arrays.stream(versions)
-                .filter(p -> p.protocol() == serverProtocol && p.version().equals(NetworkConstants.CODEC.getMinecraftVersion())) // TODO: temp, or persistent maybe? not bad
-                .findAny()
-                .orElseGet(ProtocolVersion::getMax);
+        return has(serverProtocol) ? resolve(serverProtocol, NetworkConstants.CODEC.getMinecraftVersion()) : getMax();
     }
 
     public static ProtocolVersion get(int protocol) {
@@ -188,24 +174,23 @@ public enum ProtocolVersion {
     }
 
     /**
-     * Picks the codec for a client we already matched by protocol. The game version only matters
-     * when several codecs share that protocol number (1.26.40 and its hotfix), otherwise the
-     * protocol's own codec wins, so older clients don't get bumped onto the server codec.
+     * Finds the entry for a client. Protocol numbers aren't always unique (1.26.40 and its hotfix
+     * both use 2168), so the game version from the login chain breaks the tie when we have one.
+     * Without it you get the first entry for that protocol, same as {@link #get(int)}.
      */
-    public static BedrockCodec codecForGameVersion(ProtocolVersion version, String gameVersion) {
+    public static ProtocolVersion resolve(int protocol, String gameVersion) {
+        ProtocolVersion resolved = get(protocol);
         if (gameVersion == null) {
-            return version.CODEC;
+            return resolved;
         }
         final SemVersion clientVersion = SemVersion.fromString(gameVersion);
-        for (BedrockCodec codec : TEMP_CODECS) {
-            if (codec.getProtocolVersion() != version.protocol() || codec.getProtocolVersion() > getCurrent().protocol()) {
-                continue;
-            }
-            if (compare(SemVersion.fromString(codec.getMinecraftVersion()), clientVersion) <= 0) {
-                return codec;
+        // entries are declared oldest first, so the last one not newer than the client wins
+        for (ProtocolVersion candidate : versions) {
+            if (candidate.protocol() == protocol && compare(SemVersion.fromString(candidate.version()), clientVersion) <= 0) {
+                resolved = candidate;
             }
         }
-        return version.CODEC;
+        return resolved;
     }
 
     private static int compare(SemVersion left, SemVersion right) {

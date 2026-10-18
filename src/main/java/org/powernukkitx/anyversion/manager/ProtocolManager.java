@@ -187,10 +187,6 @@ public class ProtocolManager implements Listener {
             } else {
                 delegate.handle(packet, holder, server);
             }
-            if (holder.getPlayerInfo() != null && downgraded) {
-                String xuid = holder.getPlayerInfo().getIdentityClaims().extraData.xuid;
-                players.put(xuid, new ProtocolPlayer(holder.getSession(), version.protocol()));
-            }
         }
 
         @Override
@@ -264,8 +260,10 @@ public class ProtocolManager implements Listener {
                     return;
                 }
 
-                holder.getSession().setCodec(ProtocolVersion.codecForGameVersion(version, clientChainData.getGameVersion()));
+                ProtocolVersion resolved = ProtocolVersion.resolve(version.protocol(), clientChainData.getGameVersion());
+                holder.getSession().setCodec(resolved.codec());
                 holder.setPlayerInfo(new Player.PlayerInfo(identityClaims, clientChainData, lenient.skin, result.signed()));
+                players.put(identityClaims.extraData.xuid, new ProtocolPlayer(holder.getSession(), resolved));
 
                 holder.sendPlayStatus(PlayStatus.LOGIN_SUCCESS);
                 holder.setState(SessionState.RESOURCE_PACK);
@@ -372,7 +370,7 @@ public class ProtocolManager implements Listener {
         if (pipeline.get(PBedrockPacketCodec.NAME) != null) {
             pipeline.remove(PBedrockPacketCodec.NAME);
         }
-        PBedrockPacketCodec transformer = new PBedrockPacketCodec(new ProtocolPlayer(holder.getSession(), version.protocol()));
+        PBedrockPacketCodec transformer = new PBedrockPacketCodec(new ProtocolPlayer(holder.getSession(), version));
         if (pipeline.get(BedrockPacketCodec.NAME) != null) {
             pipeline.addAfter(BedrockPacketCodec.NAME, PBedrockPacketCodec.NAME, transformer);
         } else {
