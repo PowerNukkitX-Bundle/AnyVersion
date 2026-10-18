@@ -66,7 +66,13 @@ public class InventoryTransactionHandler extends PacketHandler<InventoryTransact
             transaction.setTriggerType(ItemUseTriggerType.PLAYER_INPUT);
         }
 
-        Item iHand = p.getInventory().getItemInMainHand();
+        // PNX equips transaction.getSlot() before comparing, so match against that slot. The main hand can
+        // still point at the previous slot if the hotbar switch hasn't landed yet, and then the client item
+        // went through untouched and failed the survival check (no chests while holding something)
+        int slot = transaction.getSlot();
+        Item iHand = slot >= 0 && slot < p.getInventory().getHotbarSize()
+                ? p.getInventory().getItem(slot)
+                : p.getInventory().getItemInMainHand();
         // Survival validates count, wear, NBT and network stack identity before
         // firing interactions. Preserve the complete authoritative inventory item.
         ItemData serverHand = authoritativeHand(iHand);
@@ -84,7 +90,7 @@ public class InventoryTransactionHandler extends PacketHandler<InventoryTransact
                     Vector3i targetLoc = transaction.getPosition();
                     if (targetLoc != null) {
                         Block target = p.getLevel().getBlock(targetLoc.getX(), targetLoc.getY(), targetLoc.getZ());
-                        Block hand = (Block) method.invoke(p.getLevel(), p.getInventory().getItemInMainHand(), blockFace, target.getSide(blockFace), target);
+                        Block hand = (Block) method.invoke(p.getLevel(), iHand, blockFace, target.getSide(blockFace), target);
                         method.setAccessible(false);
                         if (hand != null) {
                             var diff = p.getNextPosition().subtract(p.getPosition());
