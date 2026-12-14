@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/PowerNukkitX-Bundle/AnyVersion/security/advisories/new
+    about: Please report security issues privately instead of opening a public issue.
+  - name: PowerNukkitX bugs
+    url: https://github.com/PowerNukkitX/PowerNukkitX/issues
+    about: Problems that also happen on a client matching the server version belong to PowerNukkitX.

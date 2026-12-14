@@ -1,0 +1,105 @@
+name: Bug report
+description: Something breaks or looks wrong for a client joining through AnyVersion
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please check the open issues first, the problem may already be known.
+        If it also happens on a client that matches the server version, it is most likely a PowerNukkitX bug, not an AnyVersion one.
+
+  - type: input
+    id: anyversion-version
+    attributes:
+      label: AnyVersion version
+      description: The release or commit you are running.
+      placeholder: 2.9.0
+    validations:
+      required: true
+
+  - type: input
+    id: pnx-version
+    attributes:
+      label: PowerNukkitX version
+      description: Run the version command in the console and paste the result.
+    validations:
+      required: true
+
+  - type: input
+    id: client-version
+    attributes:
+      label: Client version
+      description: The Minecraft version of the client that has the problem.
+      placeholder: 1.21.50
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Client platform
+      multiple: true
+      options:
+        - Windows
+        - Android
+        - iOS
+        - Xbox
+        - PlayStation
+        - Nintendo Switch
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: proxy
+    attributes:
+      label: Proxy
+      options:
+        - None
+        - WaterdogPE
+        - SyodogPE
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Connection
+      description: Whether the client joined over NetherNet or the RakNet fallback, if you know.
+      options:
+        - Not sure
+        - NetherNet
+        - RakNet fallback
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: What you saw and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Join with a 1.21.50 client
+        2. Open a chest
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server log
+      description: Errors or stack traces from the console. Remove anything private, like IP addresses.
+      render: text
+
+  - type: textarea
+    id: plugins
+    attributes:
+      label: Other plugins
+      description: Plugins that touch packets, inventories, forms or worlds are the most interesting here.

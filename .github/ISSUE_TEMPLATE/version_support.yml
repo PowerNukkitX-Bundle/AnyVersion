@@ -1,0 +1,39 @@
+name: Version support
+description: Ask for a new Minecraft or PowerNukkitX version to be supported
+labels: [version support]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        AnyVersion needs an update for every Minecraft release. Check the open issues first, someone may already be on it.
+
+  - type: input
+    id: minecraft-version
+    attributes:
+      label: Minecraft version
+      placeholder: 1.26.70
+    validations:
+      required: true
+
+  - type: input
+    id: protocol
+    attributes:
+      label: Protocol number
+      description: Leave empty if you don't know it.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is missing
+      options:
+        - A new client version cannot join
+        - PowerNukkitX moved to a new version and AnyVersion no longer builds or loads
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Error messages, disconnect reasons or anything else you noticed.
