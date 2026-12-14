@@ -4,12 +4,22 @@ bedrock-connection = "3.0.0.Beta8-SNAPSHOT"
 okaeri = "5.0.1"
 lombok = "1.18.42"
 shadow = "9.0.0"
+fastutil = "8.5.19"
+gson = "2.15.0"
+jetbrains-annotations = "26.1.0"
+junit = "5.11.4"
+junit-platform = "1.11.4"
 
 [libraries]
 server = { module = "org.powernukkitx:server", version.ref = "server" }
 bedrock-connection = { module = "org.powernukkitx.protocol:bedrock-connection", version.ref = "bedrock-connection" }
 okaeri-configs-core = { module = "eu.okaeri:okaeri-configs-core", version.ref = "okaeri" }
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+fastutil = { module = "it.unimi.dsi:fastutil", version.ref = "fastutil" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
+junit-jupiter ={ module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-platform" }
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }

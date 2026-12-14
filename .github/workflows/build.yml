@@ -42,7 +42,7 @@ jobs:
           echo "artifact_id=AnyVersion" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
-          echo "jar_path=build/libs/AnyVersion.jar" >> "$GITHUB_OUTPUT"
+          echo "jar_path=anyversion-pnx/build/libs/AnyVersion.jar" >> "$GITHUB_OUTPUT"
 
       - name: Verify artifact
         shell: bash
