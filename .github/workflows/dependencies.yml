@@ -1,0 +1,28 @@
+name: Dependency Graph
+
+# Gradle dependencies are resolved at build time, so GitHub only sees them (and raises
+# Dependabot alerts for vulnerable transitive ones) once the graph is submitted.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+
+      - name: Submit dependency graph
+        uses: gradle/actions/dependency-submission@v4
