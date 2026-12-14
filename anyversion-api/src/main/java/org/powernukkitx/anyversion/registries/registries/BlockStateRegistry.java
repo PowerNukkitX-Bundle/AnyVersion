@@ -18,6 +18,7 @@ public class BlockStateRegistry extends Registry {
 
     @Override
     public void init() {
+        TABLES.add(new BlockStateTable_1_26_70());
         TABLES.add(new BlockStateTable_1_26_50());
         TABLES.add(new BlockStateTable_1_26_30());
         TABLES.add(new BlockStateTable_1_26_20());

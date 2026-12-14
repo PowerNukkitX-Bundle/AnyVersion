@@ -40,6 +40,7 @@ public class ItemRegistry extends Registry {
 
     @Override
     public void init() {
+        TABLES.add(new ItemDataTable_1_26_70());
         TABLES.add(new ItemDataTable_1_26_50());
         TABLES.add(new ItemDataTable_1_26_30());
         TABLES.add(new ItemDataTable_1_21_130());
